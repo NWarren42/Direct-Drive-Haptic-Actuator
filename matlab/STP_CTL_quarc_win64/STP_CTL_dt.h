@@ -7,9 +7,9 @@
  *
  * Code generation for model "STP_CTL".
  *
- * Model version              : 1.26
+ * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Thu Feb  5 21:56:09 2026
+ * C source code generated on : Wed Apr  1 01:45:19 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -36,7 +36,6 @@ static uint_T rtDataTypeSizes[] = {
   sizeof(pointer_T),
   sizeof(action_T),
   2*sizeof(uint32_T),
-  sizeof(t_boolean),
   sizeof(t_card)
 };
 
@@ -56,28 +55,27 @@ static const char_T * rtDataTypeNames[] = {
   "pointer_T",
   "action_T",
   "timer_uint32_pair_T",
-  "t_boolean",
   "t_card"
 };
 
 /* data type transitions for block I/O structure */
 static DataTypeTransition rtBTransitions[] = {
-  { (char_T *)(&STP_CTL_B.F1), 0, 0, 7 }
+  { (char_T *)(&STP_CTL_B.FFWDTorqueNm), 0, 0, 23 }
   ,
 
-  { (char_T *)(&STP_CTL_DW.HILInitialize_AIMinimums[0]), 0, 0, 93 },
+  { (char_T *)(&STP_CTL_DW.Filter_DSTATE), 0, 0, 77 },
 
-  { (char_T *)(&STP_CTL_DW.HILInitialize_Card), 15, 0, 2 },
+  { (char_T *)(&STP_CTL_DW.HILInitialize_Card), 14, 0, 2 },
 
-  { (char_T *)(&STP_CTL_DW.HILWriteDigital_PWORK), 11, 0, 6 },
+  { (char_T *)(&STP_CTL_DW.HILReadEncoder_PWORK), 11, 0, 20 },
 
-  { (char_T *)(&STP_CTL_DW.HILInitialize_DOStates[0]), 6, 0, 21 },
+  { (char_T *)(&STP_CTL_DW.HILInitialize_DOStates[0]), 6, 0, 22 },
 
   { (char_T *)(&STP_CTL_DW.HILInitialize_POSortedChans), 7, 0, 1 },
 
-  { (char_T *)(&STP_CTL_DW.HILInitialize_DOBits[0]), 8, 0, 3 },
+  { (char_T *)(&STP_CTL_DW.ToFile_IWORK.Count), 10, 0, 6 },
 
-  { (char_T *)(&STP_CTL_DW.HILWriteDigital1_Buffer), 14, 0, 1 }
+  { (char_T *)(&STP_CTL_DW.HILInitialize_DOBits[0]), 8, 0, 5 }
 };
 
 /* data type transition table for block I/O structure */
@@ -88,22 +86,24 @@ static DataTypeTransitionTable rtBTransTable = {
 
 /* data type transitions for Parameters structure */
 static DataTypeTransition rtPTransitions[] = {
-  { (char_T *)(&STP_CTL_P.HILWriteDigital_channels), 7, 0, 9 },
+  { (char_T *)(&STP_CTL_P.tau_lut[0]), 0, 0, 20003 },
 
-  { (char_T *)(&STP_CTL_P.Constant2_Value), 0, 0, 34 },
+  { (char_T *)(&STP_CTL_P.HILReadEncoder_channels), 7, 0, 8 },
+
+  { (char_T *)(&STP_CTL_P.Constant4_Value), 0, 0, 53 },
 
   { (char_T *)(&STP_CTL_P.HILInitialize_CKChannels[0]), 6, 0, 9 },
 
-  { (char_T *)(&STP_CTL_P.HILInitialize_AIChannels[0]), 7, 0, 45 },
+  { (char_T *)(&STP_CTL_P.HILInitialize_AIChannels[0]), 7, 0, 39 },
 
-  { (char_T *)(&STP_CTL_P.HILInitialize_Active), 8, 0, 74 },
+  { (char_T *)(&STP_CTL_P.HILInitialize_Active), 8, 0, 73 },
 
-  { (char_T *)(&STP_CTL_P.ManualSwitch2_CurrentSetting), 3, 0, 3 }
+  { (char_T *)(&STP_CTL_P.EnableStepper_CurrentSetting), 3, 0, 4 }
 };
 
 /* data type transition table for Parameters structure */
 static DataTypeTransitionTable rtPTransTable = {
-  6U,
+  7U,
   rtPTransitions
 };
 

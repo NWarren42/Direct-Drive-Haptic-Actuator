@@ -7,9 +7,9 @@
  *
  * Code generation for model "STP_CTL".
  *
- * Model version              : 1.26
+ * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Thu Feb  5 21:56:09 2026
+ * C source code generated on : Wed Apr  1 01:45:19 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -20,10 +20,14 @@
 
 #ifndef RTW_HEADER_STP_CTL_h_
 #define RTW_HEADER_STP_CTL_h_
+#include <stddef.h>
+#include <float.h>
 #include <math.h>
 #include <string.h>
 #ifndef STP_CTL_COMMON_INCLUDES_
 # define STP_CTL_COMMON_INCLUDES_
+#include <stdio.h>
+#include <string.h>
 #include "rtwtypes.h"
 #include "zero_crossing_types.h"
 #include "simstruc.h"
@@ -39,8 +43,8 @@
 
 /* Shared type includes */
 #include "multiword_types.h"
-#include "rt_defines.h"
 #include "rt_nonfinite.h"
+#include "rt_defines.h"
 
 /* Macros for accessing real-time model data structure */
 #ifndef rtmGetBlockIO
@@ -846,46 +850,113 @@
 
 /* Block signals (default storage) */
 typedef struct {
-  real_T F1;                           /* '<Root>/Read F//T Nano25' */
-  real_T T1;                           /* '<Root>/Read F//T Nano25' */
-  real_T F2;                           /* '<Root>/Read F//T Nano25' */
-  real_T T2;                           /* '<Root>/Read F//T Nano25' */
-  real_T F3;                           /* '<Root>/Read F//T Nano25' */
-  real_T T3;                           /* '<Root>/Read F//T Nano25' */
-  real_T frequency;                    /* '<Root>/MATLAB Function' */
+  real_T FFWDTorqueNm;                 /* '<Root>/Gain' */
+  real_T MeasuredTorqueNm;             /* '<Root>/Use Torque  Reading' */
+  real_T NProdOut;                     /* '<S38>/NProd Out' */
+  real_T Sum;                          /* '<S44>/Sum' */
+  real_T x0;                           /* '<S51>/x0' */
+  real_T DiscreteTimeIntegrator1;      /* '<S51>/Discrete-Time Integrator1' */
+  real_T DriverProtection;             /* '<S5>/Driver Protection' */
+  real_T TmpSignalConversionAtSavingTorq[3];
+  real_T TmpSignalConversionAtSavingTo_o[3];
+  real_T Product;                      /* '<S51>/Product' */
+  real_T Product1;                     /* '<S51>/Product1' */
+  real_T position_rad;                 /* '<S4>/MATLAB Function2' */
+  real_T Fx;                           /* '<S3>/FTNanoConversion' */
+  real_T Fy;                           /* '<S3>/FTNanoConversion' */
+  real_T Fz;                           /* '<S3>/FTNanoConversion' */
+  real_T Tx;                           /* '<S3>/FTNanoConversion' */
+  real_T Ty;                           /* '<S3>/FTNanoConversion' */
+  real_T Tz;                           /* '<S3>/FTNanoConversion' */
+  real_T V_offset;                     /* '<Root>/MATLAB Function' */
 } B_STP_CTL_T;
 
 /* Block states (default storage) for system '<Root>' */
 typedef struct {
+  real_T Filter_DSTATE;                /* '<S30>/Filter' */
+  real_T DiscreteTimeIntegrator1_DSTATE;/* '<S51>/Discrete-Time Integrator1' */
+  real_T DiscreteTimeIntegrator_DSTATE;/* '<S51>/Discrete-Time Integrator' */
   real_T HILInitialize_AIMinimums[8];  /* '<Root>/HIL Initialize' */
   real_T HILInitialize_AIMaximums[8];  /* '<Root>/HIL Initialize' */
-  real_T HILInitialize_AOMinimums[8];  /* '<Root>/HIL Initialize' */
-  real_T HILInitialize_AOMaximums[8];  /* '<Root>/HIL Initialize' */
-  real_T HILInitialize_AOVoltages[8];  /* '<Root>/HIL Initialize' */
+  real_T HILInitialize_AOVoltages[2];  /* '<Root>/HIL Initialize' */
   real_T HILInitialize_FilterFrequency[8];/* '<Root>/HIL Initialize' */
   real_T HILInitialize_POSortedFreqs;  /* '<Root>/HIL Initialize' */
   real_T HILInitialize_POValues;       /* '<Root>/HIL Initialize' */
   real_T HILInitialize1_AIMinimums[16];/* '<Root>/HIL Initialize1' */
   real_T HILInitialize1_AIMaximums[16];/* '<Root>/HIL Initialize1' */
-  real_T ReadFTNano25_Buffer[6];       /* '<Root>/Read F//T Nano25' */
-  real_T time_target;                  /* '<Root>/MATLAB Function1' */
-  real_T time_elapsed;                 /* '<Root>/MATLAB Function1' */
-  real_T active;                       /* '<Root>/MATLAB Function1' */
-  real_T prev_start;                   /* '<Root>/MATLAB Function1' */
-  real_T Tx_zero;                      /* '<Root>/MATLAB Function' */
+  real_T lastPosition;                 /* '<S4>/MATLAB Function2' */
+  real_T voltage_zero[6];              /* '<S3>/FTNanoConversion' */
+  real_T zero_sum[6];                  /* '<S3>/FTNanoConversion' */
+  real_T zero_count;                   /* '<S3>/FTNanoConversion' */
   t_card HILInitialize_Card;           /* '<Root>/HIL Initialize' */
   t_card HILInitialize1_Card;          /* '<Root>/HIL Initialize1' */
-  void *HILWriteDigital_PWORK;         /* '<S1>/HIL Write Digital' */
-  void *ReadFTNano25_PWORK;            /* '<Root>/Read F//T Nano25' */
-  void *HILWriteDigital1_PWORK;        /* '<S1>/HIL Write Digital1' */
-  void *HILWritePWM_PWORK;             /* '<S1>/HIL Write PWM' */
+  void *HILReadEncoder_PWORK;          /* '<S4>/HIL Read Encoder' */
+  void *ReadFTNano25_PWORK;            /* '<S3>/Read F//T Nano25' */
   struct {
     void *LoggedData;
-  } ForceSensorOutputs_PWORK;          /* '<Root>/Force Sensor Outputs' */
+  } CompensationTorqueNm_PWORK;        /* '<Root>/Compensation Torque [Nm]' */
 
   struct {
     void *LoggedData;
-  } PWMOutput_PWORK;                   /* '<Root>/PWM Output' */
+  } DetentCompensationVoltageContri;
+                         /* '<Root>/Detent Compensation Voltage Contribution' */
+
+  struct {
+    void *LoggedData;
+  } MeasuredTorqueNm_PWORK;            /* '<Root>/Measured Torque [Nm]' */
+
+  struct {
+    void *LoggedData[2];
+  } MotorRotationStats_PWORK;          /* '<Root>/Motor Rotation Stats' */
+
+  struct {
+    void *LoggedData;
+  } ControlVoltage_PWORK;              /* '<S5>/Control Voltage' */
+
+  void *HILWriteAnalog_PWORK;          /* '<S5>/HIL Write Analog' */
+  struct {
+    void *FilePtr;
+  } ToFile_PWORK;                      /* '<S5>/To File' */
+
+  struct {
+    void *LoggedData;
+  } MeasuredForcesN_PWORK;             /* '<S3>/Measured Forces [N]' */
+
+  struct {
+    void *LoggedData;
+  } MeasuredTorquesNm_PWORK;           /* '<S3>/Measured Torques [Nm]' */
+
+  struct {
+    void *FilePtr;
+  } SavingTorques_PWORK;               /* '<S3>/Saving Torques' */
+
+  struct {
+    void *FilePtr;
+  } SavingTorques1_PWORK;              /* '<S3>/Saving Torques1' */
+
+  struct {
+    void *LoggedData;
+  } ToWorkspace_PWORK;                 /* '<S3>/To Workspace' */
+
+  struct {
+    void *LoggedData;
+  } ToWorkspace3_PWORK;                /* '<S3>/To Workspace3' */
+
+  struct {
+    void *FilePtr;
+  } SavingTorques1_PWORK_p;            /* '<S4>/Saving Torques1' */
+
+  struct {
+    void *FilePtr;
+  } SavingTorques2_PWORK;              /* '<S4>/Saving Torques2' */
+
+  struct {
+    void *FilePtr;
+  } SavingTorques3_PWORK;              /* '<S4>/Saving Torques3' */
+
+  struct {
+    void *LoggedData;
+  } ToWorkspace1_PWORK;                /* '<S4>/To Workspace1' */
 
   int32_T HILInitialize_DOStates[2];   /* '<Root>/HIL Initialize' */
   int32_T HILInitialize_QuadratureModes[8];/* '<Root>/HIL Initialize' */
@@ -893,10 +964,42 @@ typedef struct {
   int32_T HILInitialize_POModeValues;  /* '<Root>/HIL Initialize' */
   int32_T HILInitialize_POAlignValues; /* '<Root>/HIL Initialize' */
   int32_T HILInitialize_POPolarityVals;/* '<Root>/HIL Initialize' */
+  int32_T HILReadEncoder_Buffer;       /* '<S4>/HIL Read Encoder' */
   uint32_T HILInitialize_POSortedChans;/* '<Root>/HIL Initialize' */
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } ToFile_IWORK;                      /* '<S5>/To File' */
+
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } SavingTorques_IWORK;               /* '<S3>/Saving Torques' */
+
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } SavingTorques1_IWORK;              /* '<S3>/Saving Torques1' */
+
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } SavingTorques1_IWORK_o;            /* '<S4>/Saving Torques1' */
+
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } SavingTorques2_IWORK;              /* '<S4>/Saving Torques2' */
+
+  struct {
+    int_T Count;
+    int_T Decimation;
+  } SavingTorques3_IWORK;              /* '<S4>/Saving Torques3' */
+
   boolean_T HILInitialize_DOBits[2];   /* '<Root>/HIL Initialize' */
-  boolean_T is_zeroed;                 /* '<Root>/MATLAB Function' */
-  t_boolean HILWriteDigital1_Buffer;   /* '<S1>/HIL Write Digital1' */
+  boolean_T lastEncoder_not_empty;     /* '<S4>/MATLAB Function2' */
+  boolean_T is_zeroed;                 /* '<S3>/FTNanoConversion' */
+  boolean_T zeroing_active;            /* '<S3>/FTNanoConversion' */
 } DW_STP_CTL_T;
 
 /* Backward compatible GRT Identifiers */
@@ -909,36 +1012,53 @@ typedef struct {
 
 /* Parameters (default storage) */
 struct P_STP_CTL_T_ {
-  uint32_T HILWriteDigital_channels; /* Mask Parameter: HILWriteDigital_channels
-                                      * Referenced by: '<S1>/HIL Write Digital'
-                                      */
+  real_T tau_lut[10000];               /* Variable: tau_lut
+                                        * Referenced by: '<Root>/1-D Lookup Table'
+                                        */
+  real_T theta_lut[10000];             /* Variable: theta_lut
+                                        * Referenced by: '<Root>/1-D Lookup Table'
+                                        */
+  real_T PIDController_InitialConditionF;
+                              /* Mask Parameter: PIDController_InitialConditionF
+                               * Referenced by: '<S30>/Filter'
+                               */
+  real_T DiscreteSecondOrderLowPassFilte;
+                              /* Mask Parameter: DiscreteSecondOrderLowPassFilte
+                               * Referenced by: '<S51>/bandwidth'
+                               */
+  real_T DiscreteSecondOrderLowPassFil_o;
+                              /* Mask Parameter: DiscreteSecondOrderLowPassFil_o
+                               * Referenced by: '<S51>/zeta'
+                               */
+  uint32_T HILReadEncoder_channels;   /* Mask Parameter: HILReadEncoder_channels
+                                       * Referenced by: '<S4>/HIL Read Encoder'
+                                       */
   uint32_T ReadFTNano25_channels[6];   /* Mask Parameter: ReadFTNano25_channels
-                                        * Referenced by: '<Root>/Read F//T Nano25'
+                                        * Referenced by: '<S3>/Read F//T Nano25'
                                         */
-  uint32_T HILWriteDigital1_channels;
-                                    /* Mask Parameter: HILWriteDigital1_channels
-                                     * Referenced by: '<S1>/HIL Write Digital1'
-                                     */
-  uint32_T HILWritePWM_channels;       /* Mask Parameter: HILWritePWM_channels
-                                        * Referenced by: '<S1>/HIL Write PWM'
+  uint32_T HILWriteAnalog_channels;   /* Mask Parameter: HILWriteAnalog_channels
+                                       * Referenced by: '<S5>/HIL Write Analog'
+                                       */
+  real_T Constant4_Value;              /* Expression: 0
+                                        * Referenced by: '<Root>/Constant4'
                                         */
-  real_T Constant2_Value;              /* Expression: 0
-                                        * Referenced by: '<Root>/Constant2'
+  real_T Constant7_Value;              /* Expression: 0
+                                        * Referenced by: '<Root>/Constant7'
+                                        */
+  real_T Constant6_Value;              /* Expression: 1
+                                        * Referenced by: '<Root>/Constant6'
                                         */
   real_T Constant1_Value;              /* Expression: 1
                                         * Referenced by: '<Root>/Constant1'
                                         */
-  real_T Constant5_Value;              /* Expression: 0
-                                        * Referenced by: '<Root>/Constant5'
+  real_T ZeroTorqueVoltage_Value;      /* Expression: 2.5
+                                        * Referenced by: '<S5>/Zero Torque Voltage'
                                         */
-  real_T Constant3_Value;              /* Expression: 1
-                                        * Referenced by: '<Root>/Constant3'
+  real_T NoDetentCompensation_Value;   /* Expression: 0
+                                        * Referenced by: '<Root>/No Detent Compensation'
                                         */
-  real_T Constant4_Value;              /* Expression: 0
-                                        * Referenced by: '<Root>/Constant4'
-                                        */
-  real_T Constant_Value;               /* Expression: 1
-                                        * Referenced by: '<Root>/Constant'
+  real_T VoltageCenterV_Value;         /* Expression: 2.5
+                                        * Referenced by: '<Root>/Voltage Center [V]'
                                         */
   real_T HILInitialize_OOTerminate;/* Expression: set_other_outputs_at_terminate
                                     * Referenced by: '<Root>/HIL Initialize'
@@ -952,7 +1072,7 @@ struct P_STP_CTL_T_ {
   real_T HILInitialize_OOEnter;    /* Expression: set_other_outputs_at_switch_in
                                     * Referenced by: '<Root>/HIL Initialize'
                                     */
-  real_T HILInitialize_AOFinal;        /* Expression: final_analog_outputs
+  real_T HILInitialize_AOFinal[2];     /* Expression: final_analog_outputs
                                         * Referenced by: '<Root>/HIL Initialize'
                                         */
   real_T HILInitialize_POFinal;        /* Expression: final_pwm_outputs
@@ -964,13 +1084,13 @@ struct P_STP_CTL_T_ {
   real_T HILInitialize_AILow;          /* Expression: analog_input_minimums
                                         * Referenced by: '<Root>/HIL Initialize'
                                         */
-  real_T HILInitialize_AOHigh;         /* Expression: analog_output_maximums
+  real_T HILInitialize_AOHigh[2];      /* Expression: analog_output_maximums
                                         * Referenced by: '<Root>/HIL Initialize'
                                         */
-  real_T HILInitialize_AOLow;          /* Expression: analog_output_minimums
+  real_T HILInitialize_AOLow[2];       /* Expression: analog_output_minimums
                                         * Referenced by: '<Root>/HIL Initialize'
                                         */
-  real_T HILInitialize_AOInitial;      /* Expression: initial_analog_outputs
+  real_T HILInitialize_AOInitial[2];   /* Expression: initial_analog_outputs
                                         * Referenced by: '<Root>/HIL Initialize'
                                         */
   real_T HILInitialize_AOWatchdog;     /* Expression: watchdog_analog_outputs
@@ -1013,17 +1133,61 @@ struct P_STP_CTL_T_ {
   real_T HILInitialize1_POInitial;     /* Expression: initial_pwm_outputs
                                         * Referenced by: '<Root>/HIL Initialize1'
                                         */
-  real_T ofmicrosteps1_Value;          /* Expression: 256
-                                        * Referenced by: '<Root>/# of microsteps 1'
+  real_T SampleTime_Value;             /* Expression: 1/1000
+                                        * Referenced by: '<S4>/Sample Time'
                                         */
-  real_T steppinganglecommand1_Value;  /* Expression: 180
-                                        * Referenced by: '<Root>/stepping angle command1'
+  real_T Constant_Value;               /* Expression: 2*pi
+                                        * Referenced by: '<Root>/Constant'
                                         */
-  real_T stepfrequency1_Value;         /* Expression: 300000
-                                        * Referenced by: '<Root>/step frequency1'
+  real_T Gain_Gain;                    /* Expression: 1
+                                        * Referenced by: '<Root>/Gain'
                                         */
-  real_T SensitivityScalar_Value;      /* Expression: 1
-                                        * Referenced by: '<Root>/Sensitivity Scalar'
+  real_T FreeSpaceTorqueNm_Value;      /* Expression: 0
+                                        * Referenced by: '<Root>/Free Space Torque [Nm]'
+                                        */
+  real_T StepperControllerP_Value;     /* Expression: 0.7
+                                        * Referenced by: '<Root>/Stepper Controller P'
+                                        */
+  real_T StepperControllerD_Value;     /* Expression: 0.15
+                                        * Referenced by: '<Root>/Stepper Controller D'
+                                        */
+  real_T Filter_gainval;               /* Computed Parameter: Filter_gainval
+                                        * Referenced by: '<S30>/Filter'
+                                        */
+  real_T StepperControllerDerivativeFilt;/* Expression: 50
+                                          * Referenced by: '<Root>/Stepper Controller Derivative Filter'
+                                          */
+  real_T x0_Value;                     /* Expression: input_init
+                                        * Referenced by: '<S51>/x0'
+                                        */
+  real_T DiscreteTimeIntegrator1_gainval;
+                          /* Computed Parameter: DiscreteTimeIntegrator1_gainval
+                           * Referenced by: '<S51>/Discrete-Time Integrator1'
+                           */
+  real_T Constant2_Value;              /* Expression: 0
+                                        * Referenced by: '<Root>/Constant2'
+                                        */
+  real_T OverrotationWatchdog_Threshold;/* Expression: 4*2*pi
+                                         * Referenced by: '<Root>/Overrotation Watchdog'
+                                         */
+  real_T Switch_Threshold;             /* Expression: 0
+                                        * Referenced by: '<S5>/Switch'
+                                        */
+  real_T DriverProtection_UpperSat;    /* Expression: 5
+                                        * Referenced by: '<S5>/Driver Protection'
+                                        */
+  real_T DriverProtection_LowerSat;    /* Expression: 0
+                                        * Referenced by: '<S5>/Driver Protection'
+                                        */
+  real_T Constant_Value_c;             /* Expression: 2
+                                        * Referenced by: '<S51>/Constant'
+                                        */
+  real_T DiscreteTimeIntegrator_gainval;
+                           /* Computed Parameter: DiscreteTimeIntegrator_gainval
+                            * Referenced by: '<S51>/Discrete-Time Integrator'
+                            */
+  real_T DiscreteTimeIntegrator_IC;    /* Expression: 0
+                                        * Referenced by: '<S51>/Discrete-Time Integrator'
                                         */
   int32_T HILInitialize_CKChannels[2];
                                  /* Computed Parameter: HILInitialize_CKChannels
@@ -1053,7 +1217,7 @@ struct P_STP_CTL_T_ {
                                  /* Computed Parameter: HILInitialize_AIChannels
                                   * Referenced by: '<Root>/HIL Initialize'
                                   */
-  uint32_T HILInitialize_AOChannels[8];
+  uint32_T HILInitialize_AOChannels[2];
                                  /* Computed Parameter: HILInitialize_AOChannels
                                   * Referenced by: '<Root>/HIL Initialize'
                                   */
@@ -1311,31 +1475,31 @@ struct P_STP_CTL_T_ {
                                  /* Computed Parameter: HILInitialize1_DOInitial
                                   * Referenced by: '<Root>/HIL Initialize1'
                                   */
-  boolean_T HILWriteDigital_Active;/* Computed Parameter: HILWriteDigital_Active
-                                    * Referenced by: '<S1>/HIL Write Digital'
-                                    */
+  boolean_T HILReadEncoder_Active;  /* Computed Parameter: HILReadEncoder_Active
+                                     * Referenced by: '<S4>/HIL Read Encoder'
+                                     */
   boolean_T ReadFTNano25_Active;      /* Computed Parameter: ReadFTNano25_Active
-                                       * Referenced by: '<Root>/Read F//T Nano25'
+                                       * Referenced by: '<S3>/Read F//T Nano25'
                                        */
-  boolean_T HILWriteDigital1_Active;
-                                  /* Computed Parameter: HILWriteDigital1_Active
-                                   * Referenced by: '<S1>/HIL Write Digital1'
-                                   */
-  boolean_T HILWritePWM_Active;        /* Computed Parameter: HILWritePWM_Active
-                                        * Referenced by: '<S1>/HIL Write PWM'
-                                        */
-  uint8_T ManualSwitch2_CurrentSetting;
-                             /* Computed Parameter: ManualSwitch2_CurrentSetting
-                              * Referenced by: '<Root>/Manual Switch2'
+  boolean_T HILWriteAnalog_Active;  /* Computed Parameter: HILWriteAnalog_Active
+                                     * Referenced by: '<S5>/HIL Write Analog'
+                                     */
+  uint8_T EnableStepper_CurrentSetting;
+                             /* Computed Parameter: EnableStepper_CurrentSetting
+                              * Referenced by: '<Root>/Enable Stepper'
                               */
-  uint8_T ManualSwitch_CurrentSetting;
-                              /* Computed Parameter: ManualSwitch_CurrentSetting
-                               * Referenced by: '<Root>/Manual Switch'
-                               */
-  uint8_T ZeroingSwitch_CurrentSetting;
-                             /* Computed Parameter: ZeroingSwitch_CurrentSetting
-                              * Referenced by: '<Root>/Zeroing Switch'
-                              */
+  uint8_T EnableDetentCompensation_Curren;
+                          /* Computed Parameter: EnableDetentCompensation_Curren
+                           * Referenced by: '<Root>/Enable Detent Compensation'
+                           */
+  uint8_T ResetZero_CurrentSetting;
+                                 /* Computed Parameter: ResetZero_CurrentSetting
+                                  * Referenced by: '<Root>/Reset Zero'
+                                  */
+  uint8_T UseTorqueReading_CurrentSetting;
+                          /* Computed Parameter: UseTorqueReading_CurrentSetting
+                           * Referenced by: '<Root>/Use Torque  Reading'
+                           */
 };
 
 /* Real-time Model Data Structure */
@@ -1480,8 +1644,57 @@ extern RT_MODEL_STP_CTL_T *const STP_CTL_M;
  * Here is the system hierarchy for this model
  *
  * '<Root>' : 'STP_CTL'
- * '<S1>'   : 'STP_CTL/CW8060 Outputs'
- * '<S2>'   : 'STP_CTL/MATLAB Function'
- * '<S3>'   : 'STP_CTL/MATLAB Function1'
+ * '<S1>'   : 'STP_CTL/MATLAB Function'
+ * '<S2>'   : 'STP_CTL/PID Controller'
+ * '<S3>'   : 'STP_CTL/Reading Force Sensor'
+ * '<S4>'   : 'STP_CTL/Subsystem'
+ * '<S5>'   : 'STP_CTL/To TMC4671'
+ * '<S6>'   : 'STP_CTL/PID Controller/Anti-windup'
+ * '<S7>'   : 'STP_CTL/PID Controller/D Gain'
+ * '<S8>'   : 'STP_CTL/PID Controller/Filter'
+ * '<S9>'   : 'STP_CTL/PID Controller/Filter ICs'
+ * '<S10>'  : 'STP_CTL/PID Controller/I Gain'
+ * '<S11>'  : 'STP_CTL/PID Controller/Ideal P Gain'
+ * '<S12>'  : 'STP_CTL/PID Controller/Ideal P Gain Fdbk'
+ * '<S13>'  : 'STP_CTL/PID Controller/Integrator'
+ * '<S14>'  : 'STP_CTL/PID Controller/Integrator ICs'
+ * '<S15>'  : 'STP_CTL/PID Controller/N Copy'
+ * '<S16>'  : 'STP_CTL/PID Controller/N Gain'
+ * '<S17>'  : 'STP_CTL/PID Controller/P Copy'
+ * '<S18>'  : 'STP_CTL/PID Controller/Parallel P Gain'
+ * '<S19>'  : 'STP_CTL/PID Controller/Reset Signal'
+ * '<S20>'  : 'STP_CTL/PID Controller/Saturation'
+ * '<S21>'  : 'STP_CTL/PID Controller/Saturation Fdbk'
+ * '<S22>'  : 'STP_CTL/PID Controller/Sum'
+ * '<S23>'  : 'STP_CTL/PID Controller/Sum Fdbk'
+ * '<S24>'  : 'STP_CTL/PID Controller/Tracking Mode'
+ * '<S25>'  : 'STP_CTL/PID Controller/Tracking Mode Sum'
+ * '<S26>'  : 'STP_CTL/PID Controller/postSat Signal'
+ * '<S27>'  : 'STP_CTL/PID Controller/preSat Signal'
+ * '<S28>'  : 'STP_CTL/PID Controller/Anti-windup/Disabled'
+ * '<S29>'  : 'STP_CTL/PID Controller/D Gain/External Parameters'
+ * '<S30>'  : 'STP_CTL/PID Controller/Filter/Disc. Forward Euler Filter'
+ * '<S31>'  : 'STP_CTL/PID Controller/Filter ICs/Internal IC - Filter'
+ * '<S32>'  : 'STP_CTL/PID Controller/I Gain/Disabled'
+ * '<S33>'  : 'STP_CTL/PID Controller/Ideal P Gain/Passthrough'
+ * '<S34>'  : 'STP_CTL/PID Controller/Ideal P Gain Fdbk/Disabled'
+ * '<S35>'  : 'STP_CTL/PID Controller/Integrator/Disabled'
+ * '<S36>'  : 'STP_CTL/PID Controller/Integrator ICs/Disabled'
+ * '<S37>'  : 'STP_CTL/PID Controller/N Copy/Disabled'
+ * '<S38>'  : 'STP_CTL/PID Controller/N Gain/External Parameters'
+ * '<S39>'  : 'STP_CTL/PID Controller/P Copy/Disabled'
+ * '<S40>'  : 'STP_CTL/PID Controller/Parallel P Gain/External Parameters'
+ * '<S41>'  : 'STP_CTL/PID Controller/Reset Signal/Disabled'
+ * '<S42>'  : 'STP_CTL/PID Controller/Saturation/Passthrough'
+ * '<S43>'  : 'STP_CTL/PID Controller/Saturation Fdbk/Disabled'
+ * '<S44>'  : 'STP_CTL/PID Controller/Sum/Sum_PD'
+ * '<S45>'  : 'STP_CTL/PID Controller/Sum Fdbk/Disabled'
+ * '<S46>'  : 'STP_CTL/PID Controller/Tracking Mode/Disabled'
+ * '<S47>'  : 'STP_CTL/PID Controller/Tracking Mode Sum/Passthrough'
+ * '<S48>'  : 'STP_CTL/PID Controller/postSat Signal/Forward_Path'
+ * '<S49>'  : 'STP_CTL/PID Controller/preSat Signal/Forward_Path'
+ * '<S50>'  : 'STP_CTL/Reading Force Sensor/FTNanoConversion'
+ * '<S51>'  : 'STP_CTL/Subsystem/Discrete Second-Order Low-Pass Filter'
+ * '<S52>'  : 'STP_CTL/Subsystem/MATLAB Function2'
  */
 #endif                                 /* RTW_HEADER_STP_CTL_h_ */

@@ -7,9 +7,9 @@
  *
  * Code generation for model "STP_CTL".
  *
- * Model version              : 1.26
+ * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Thu Feb  5 21:56:09 2026
+ * C source code generated on : Wed Apr  1 01:45:19 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -31,19 +31,122 @@ DW_STP_CTL_T STP_CTL_DW;
 /* Real-time model */
 RT_MODEL_STP_CTL_T STP_CTL_M_;
 RT_MODEL_STP_CTL_T *const STP_CTL_M = &STP_CTL_M_;
-real_T rt_roundd_snf(real_T u)
+
+/*
+ * Writes out MAT-file header.  Returns success or failure.
+ * Returns:
+ *      0 - success
+ *      1 - failure
+ */
+int_T rt_WriteMat4FileHeader(FILE *fp, int32_T m, int32_T n, const char *name)
+{
+  typedef enum { ELITTLE_ENDIAN, EBIG_ENDIAN } ByteOrder;
+
+  int16_T one = 1;
+  ByteOrder byteOrder = (*((int8_T *)&one)==1) ? ELITTLE_ENDIAN : EBIG_ENDIAN;
+  int32_T type = (byteOrder == ELITTLE_ENDIAN) ? 0: 1000;
+  int32_T imagf = 0;
+  int32_T name_len = (int32_T)strlen(name) + 1;
+  if ((fwrite(&type, sizeof(int32_T), 1, fp) == 0) ||
+      (fwrite(&m, sizeof(int32_T), 1, fp) == 0) ||
+      (fwrite(&n, sizeof(int32_T), 1, fp) == 0) ||
+      (fwrite(&imagf, sizeof(int32_T), 1, fp) == 0) ||
+      (fwrite(&name_len, sizeof(int32_T), 1, fp) == 0) ||
+      (fwrite(name, sizeof(char), name_len, fp) == 0)) {
+    return(1);
+  } else {
+    return(0);
+  }
+}                                      /* end rt_WriteMat4FileHeader */
+
+real_T look1_binlxpw(real_T u0, const real_T bp0[], const real_T table[],
+                     uint32_T maxIndex)
+{
+  real_T frac;
+  uint32_T iRght;
+  uint32_T iLeft;
+  uint32_T bpIdx;
+
+  /* Column-major Lookup 1-D
+     Search method: 'binary'
+     Use previous index: 'off'
+     Interpolation method: 'Linear point-slope'
+     Extrapolation method: 'Linear'
+     Use last breakpoint for index at or above upper limit: 'off'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  /* Prelookup - Index and Fraction
+     Index Search method: 'binary'
+     Extrapolation method: 'Linear'
+     Use previous index: 'off'
+     Use last breakpoint for index at or above upper limit: 'off'
+     Remove protection against out-of-range input in generated code: 'off'
+   */
+  if (u0 <= bp0[0U]) {
+    iLeft = 0U;
+    frac = (u0 - bp0[0U]) / (bp0[1U] - bp0[0U]);
+  } else if (u0 < bp0[maxIndex]) {
+    /* Binary Search */
+    bpIdx = maxIndex >> 1U;
+    iLeft = 0U;
+    iRght = maxIndex;
+    while (iRght - iLeft > 1U) {
+      if (u0 < bp0[bpIdx]) {
+        iRght = bpIdx;
+      } else {
+        iLeft = bpIdx;
+      }
+
+      bpIdx = (iRght + iLeft) >> 1U;
+    }
+
+    frac = (u0 - bp0[iLeft]) / (bp0[iLeft + 1U] - bp0[iLeft]);
+  } else {
+    iLeft = maxIndex - 1U;
+    frac = (u0 - bp0[maxIndex - 1U]) / (bp0[maxIndex] - bp0[maxIndex - 1U]);
+  }
+
+  /* Column-major Interpolation 1-D
+     Interpolation method: 'Linear point-slope'
+     Use last breakpoint for index at or above upper limit: 'off'
+     Overflow mode: 'portable wrapping'
+   */
+  return (table[iLeft + 1U] - table[iLeft]) * frac + table[iLeft];
+}
+
+real_T rt_modd_snf(real_T u0, real_T u1)
 {
   real_T y;
-  if (fabs(u) < 4.503599627370496E+15) {
-    if (u >= 0.5) {
-      y = floor(u + 0.5);
-    } else if (u > -0.5) {
-      y = u * 0.0;
-    } else {
-      y = ceil(u - 0.5);
+  boolean_T yEq;
+  real_T q;
+  y = u0;
+  if (u1 == 0.0) {
+    if (u0 == 0.0) {
+      y = u1;
+    }
+  } else if (rtIsNaN(u0) || rtIsNaN(u1) || rtIsInf(u0)) {
+    y = (rtNaN);
+  } else if (u0 == 0.0) {
+    y = 0.0 / u1;
+  } else if (rtIsInf(u1)) {
+    if ((u1 < 0.0) != (u0 < 0.0)) {
+      y = u1;
     }
   } else {
-    y = u;
+    y = fmod(u0, u1);
+    yEq = (y == 0.0);
+    if ((!yEq) && (u1 > floor(u1))) {
+      q = fabs(u0 / u1);
+      yEq = !(fabs(q - floor(q + 0.5)) > DBL_EPSILON * q);
+    }
+
+    if (yEq) {
+      y = u1 * 0.0;
+    } else {
+      if ((u0 < 0.0) != (u1 < 0.0)) {
+        y += u1;
+      }
+    }
   }
 
   return y;
@@ -53,143 +156,285 @@ real_T rt_roundd_snf(real_T u)
 void STP_CTL_output(void)
 {
   /* local block i/o variables */
-  boolean_T rtb_NOT;
-  boolean_T start_edge;
-  real_T Tx_zeroed;
-  real_T rtb_ManualSwitch2;
+  real_T rtb_HILReadEncoder;
+  real_T rtb_VoltagesVector[6];
+  real_T ft_scaled[6];
+  static const real_T b[6] = { 2.74358999457533, 2.74358999457533,
+    0.673680494851191, 124.320725320699, 124.320725320699, 160.167805627895 };
 
-  /* ManualSwitch: '<Root>/Manual Switch2' incorporates:
-   *  Constant: '<Root>/Constant3'
-   *  Constant: '<Root>/Constant5'
-   */
-  if (STP_CTL_P.ManualSwitch2_CurrentSetting == 1) {
-    rtb_ManualSwitch2 = STP_CTL_P.Constant3_Value;
-  } else {
-    rtb_ManualSwitch2 = STP_CTL_P.Constant5_Value;
-  }
+  static const real_T a[36] = { -2.59345, -3.34196, 21.13074, 38.96634, 23.09828,
+    3.07288, 40.25823, 23.3416, -0.15523, -0.53848, -0.49224, -21.42178, 0.69046,
+    0.79626, 22.4436, -40.05073, 22.5017, -0.65685, -40.85809, 23.5157, -2.10572,
+    3.99375, -2.03579, -21.37949, -2.34474, 0.98537, 20.9502, -0.5556, -43.85706,
+    -0.06343, 0.09469, -42.85635, -0.72066, 0.06201, 1.87404, -20.07838 };
 
-  /* End of ManualSwitch: '<Root>/Manual Switch2' */
+  real_T b_data;
+  real_T rtb_Filter;
+  real_T rtb_velocity_rads;
+  int32_T i;
+  real_T tmp[6];
+  int32_T i_0;
 
-  /* MATLAB Function: '<Root>/MATLAB Function1' incorporates:
-   *  Constant: '<Root>/# of microsteps 1'
-   *  Constant: '<Root>/step frequency1'
-   *  Constant: '<Root>/stepping angle command1'
-   */
-  start_edge = ((rtb_ManualSwitch2 != 0.0) && (!(STP_CTL_DW.prev_start != 0.0)));
-  STP_CTL_DW.prev_start = rtb_ManualSwitch2;
-  if (start_edge) {
-    STP_CTL_DW.time_target = fabs(rt_roundd_snf(200.0 *
-      STP_CTL_P.ofmicrosteps1_Value * STP_CTL_P.steppinganglecommand1_Value /
-      360.0)) / STP_CTL_P.stepfrequency1_Value;
-    STP_CTL_DW.time_elapsed = 0.0;
-    STP_CTL_DW.active = 1.0;
-  }
+  /* S-Function (hil_read_encoder_block): '<S4>/HIL Read Encoder' */
 
-  if (STP_CTL_DW.active != 0.0) {
-    STP_CTL_DW.time_elapsed += 0.001;
-    if (STP_CTL_DW.time_elapsed >= STP_CTL_DW.time_target) {
-      STP_CTL_DW.active = 0.0;
-    }
-  }
-
-  /* End of MATLAB Function: '<Root>/MATLAB Function1' */
-
-  /* ManualSwitch: '<Root>/Manual Switch' */
-  if (STP_CTL_P.ManualSwitch_CurrentSetting == 1) {
-    /* Logic: '<S1>/NOT' incorporates:
-     *  Constant: '<Root>/Constant'
-     */
-    rtb_NOT = !(STP_CTL_P.Constant_Value != 0.0);
-  } else {
-    /* Logic: '<S1>/NOT' incorporates:
-     *  Constant: '<Root>/Constant4'
-     */
-    rtb_NOT = !(STP_CTL_P.Constant4_Value != 0.0);
-  }
-
-  /* End of ManualSwitch: '<Root>/Manual Switch' */
-
-  /* S-Function (hil_write_digital_block): '<S1>/HIL Write Digital' */
-
-  /* S-Function Block: STP_CTL/CW8060 Outputs/HIL Write Digital (hil_write_digital_block) */
+  /* S-Function Block: STP_CTL/Subsystem/HIL Read Encoder (hil_read_encoder_block) */
   {
-    t_error result;
-    result = hil_write_digital(STP_CTL_DW.HILInitialize_Card,
-      &STP_CTL_P.HILWriteDigital_channels, 1, (const t_boolean *)&rtb_NOT);
+    t_error result = hil_read_encoder(STP_CTL_DW.HILInitialize_Card,
+      &STP_CTL_P.HILReadEncoder_channels, 1, &STP_CTL_DW.HILReadEncoder_Buffer);
     if (result < 0) {
       msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
         (_rt_error_message));
       rtmSetErrorStatus(STP_CTL_M, _rt_error_message);
+    } else {
+      rtb_HILReadEncoder = STP_CTL_DW.HILReadEncoder_Buffer;
     }
   }
 
-  /* S-Function (hil_read_analog_block): '<Root>/Read F//T Nano25' */
+  /* MATLAB Function: '<S4>/MATLAB Function2' incorporates:
+   *  Constant: '<S4>/Sample Time'
+   */
+  if (!STP_CTL_DW.lastEncoder_not_empty) {
+    STP_CTL_DW.lastEncoder_not_empty = true;
+  }
 
-  /* S-Function Block: STP_CTL/Read F//T Nano25 (hil_read_analog_block) */
+  rtb_Filter = rtb_HILReadEncoder / 40000.0 * 2.0 * 3.1415926535897931;
+  rtb_velocity_rads = (rtb_Filter - STP_CTL_DW.lastPosition) /
+    STP_CTL_P.SampleTime_Value;
+  STP_CTL_DW.lastPosition = rtb_Filter;
+  STP_CTL_B.position_rad = rtb_Filter;
+
+  /* End of MATLAB Function: '<S4>/MATLAB Function2' */
+
+  /* Gain: '<Root>/Gain' incorporates:
+   *  Constant: '<Root>/Constant'
+   *  Lookup_n-D: '<Root>/1-D Lookup Table'
+   *  Math: '<Root>/Math Function'
+   */
+  STP_CTL_B.FFWDTorqueNm = STP_CTL_P.Gain_Gain * look1_binlxpw(rt_modd_snf
+    (STP_CTL_B.position_rad, STP_CTL_P.Constant_Value), STP_CTL_P.theta_lut,
+    STP_CTL_P.tau_lut, 9999U);
+
+  /* S-Function (hil_read_analog_block): '<S3>/Read F//T Nano25' */
+
+  /* S-Function Block: STP_CTL/Reading Force Sensor/Read F//T Nano25 (hil_read_analog_block) */
   {
     t_error result = hil_read_analog(STP_CTL_DW.HILInitialize1_Card,
-      STP_CTL_P.ReadFTNano25_channels, 6, &STP_CTL_DW.ReadFTNano25_Buffer[0]);
+      STP_CTL_P.ReadFTNano25_channels, 6, &rtb_VoltagesVector[0]);
     if (result < 0) {
       msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
         (_rt_error_message));
       rtmSetErrorStatus(STP_CTL_M, _rt_error_message);
     }
-
-    STP_CTL_B.F1 = STP_CTL_DW.ReadFTNano25_Buffer[0];
-    STP_CTL_B.T1 = STP_CTL_DW.ReadFTNano25_Buffer[1];
-    STP_CTL_B.F2 = STP_CTL_DW.ReadFTNano25_Buffer[2];
-    STP_CTL_B.T2 = STP_CTL_DW.ReadFTNano25_Buffer[3];
-    STP_CTL_B.F3 = STP_CTL_DW.ReadFTNano25_Buffer[4];
-    STP_CTL_B.T3 = STP_CTL_DW.ReadFTNano25_Buffer[5];
   }
 
-  /* ManualSwitch: '<Root>/Zeroing Switch' incorporates:
-   *  Constant: '<Root>/Constant1'
-   *  Constant: '<Root>/Constant2'
+  /* ManualSwitch: '<Root>/Reset Zero' incorporates:
+   *  Constant: '<Root>/Constant6'
+   *  Constant: '<Root>/Constant7'
    */
-  if (STP_CTL_P.ZeroingSwitch_CurrentSetting == 1) {
-    rtb_ManualSwitch2 = STP_CTL_P.Constant1_Value;
+  if (STP_CTL_P.ResetZero_CurrentSetting == 1) {
+    rtb_Filter = STP_CTL_P.Constant6_Value;
   } else {
-    rtb_ManualSwitch2 = STP_CTL_P.Constant2_Value;
+    rtb_Filter = STP_CTL_P.Constant7_Value;
   }
 
-  /* End of ManualSwitch: '<Root>/Zeroing Switch' */
+  /* End of ManualSwitch: '<Root>/Reset Zero' */
 
-  /* MATLAB Function: '<Root>/MATLAB Function' incorporates:
-   *  Constant: '<Root>/Sensitivity Scalar'
-   */
-  if (rtb_ManualSwitch2 != 0.0) {
-    STP_CTL_DW.Tx_zero = STP_CTL_B.T1;
-    STP_CTL_DW.is_zeroed = true;
-    STP_CTL_B.frequency = 0.0;
-    rtb_ManualSwitch2 = 1.0;
-  } else {
-    if (!STP_CTL_DW.is_zeroed) {
-      STP_CTL_DW.Tx_zero = STP_CTL_B.T1;
+  /* MATLAB Function: '<S3>/FTNanoConversion' */
+  if ((rtb_Filter != 0.0) && (!STP_CTL_DW.zeroing_active)) {
+    STP_CTL_DW.zeroing_active = true;
+    for (i = 0; i < 6; i++) {
+      STP_CTL_DW.zero_sum[i] = 0.0;
+    }
+
+    STP_CTL_DW.zero_count = 0.0;
+  }
+
+  if (STP_CTL_DW.zeroing_active) {
+    for (i = 0; i < 6; i++) {
+      STP_CTL_DW.zero_sum[i] += rtb_VoltagesVector[i];
+    }
+
+    STP_CTL_DW.zero_count++;
+    if (STP_CTL_DW.zero_count >= 100.0) {
+      for (i = 0; i < 6; i++) {
+        STP_CTL_DW.voltage_zero[i] = STP_CTL_DW.zero_sum[i] /
+          STP_CTL_DW.zero_count;
+      }
+
       STP_CTL_DW.is_zeroed = true;
+      STP_CTL_DW.zeroing_active = false;
     }
 
-    Tx_zeroed = STP_CTL_B.T1 - STP_CTL_DW.Tx_zero;
-    rtb_ManualSwitch2 = (Tx_zeroed >= 0.0);
-    Tx_zeroed = fabs(Tx_zeroed) * STP_CTL_P.SensitivityScalar_Value;
-    if (Tx_zeroed > 1.0) {
-      Tx_zeroed = 1.0;
+    STP_CTL_B.Fx = 0.0;
+    STP_CTL_B.Fy = 0.0;
+    STP_CTL_B.Fz = 0.0;
+    STP_CTL_B.Tx = 0.0;
+    STP_CTL_B.Ty = 0.0;
+    STP_CTL_B.Tz = 0.0;
+  } else if (!STP_CTL_DW.is_zeroed) {
+    STP_CTL_DW.zeroing_active = true;
+    for (i = 0; i < 6; i++) {
+      STP_CTL_DW.zero_sum[i] = rtb_VoltagesVector[i];
     }
 
-    STP_CTL_B.frequency = Tx_zeroed * 30000.0;
+    STP_CTL_DW.zero_count = 1.0;
+    STP_CTL_B.Fx = 0.0;
+    STP_CTL_B.Fy = 0.0;
+    STP_CTL_B.Fz = 0.0;
+    STP_CTL_B.Tx = 0.0;
+    STP_CTL_B.Ty = 0.0;
+    STP_CTL_B.Tz = 0.0;
+  } else {
+    for (i = 0; i < 6; i++) {
+      tmp[i] = rtb_VoltagesVector[i] - STP_CTL_DW.voltage_zero[i];
+    }
+
+    for (i = 0; i < 6; i++) {
+      rtb_Filter = 0.0;
+      for (i_0 = 0; i_0 < 6; i_0++) {
+        rtb_Filter += a[6 * i_0 + i] * tmp[i_0];
+      }
+
+      ft_scaled[i] = rtb_Filter / b[i];
+    }
+
+    STP_CTL_B.Fx = ft_scaled[0];
+    STP_CTL_B.Fy = ft_scaled[1];
+    STP_CTL_B.Fz = ft_scaled[2];
+    STP_CTL_B.Tx = ft_scaled[3];
+    STP_CTL_B.Ty = ft_scaled[4];
+    STP_CTL_B.Tz = ft_scaled[5];
+  }
+
+  /* End of MATLAB Function: '<S3>/FTNanoConversion' */
+
+  /* ManualSwitch: '<Root>/Use Torque  Reading' incorporates:
+   *  Constant: '<Root>/Constant4'
+   */
+  if (STP_CTL_P.UseTorqueReading_CurrentSetting == 1) {
+    STP_CTL_B.MeasuredTorqueNm = STP_CTL_B.Tz;
+  } else {
+    STP_CTL_B.MeasuredTorqueNm = STP_CTL_P.Constant4_Value;
+  }
+
+  /* End of ManualSwitch: '<Root>/Use Torque  Reading' */
+  /* MATLAB Function: '<Root>/MATLAB Function' */
+  i = 0;
+  if (STP_CTL_B.FFWDTorqueNm < 0.0) {
+    i = 1;
+  }
+
+  if (0 <= i - 1) {
+    b_data = (STP_CTL_B.FFWDTorqueNm - 1.0804) / -0.4313;
+  }
+
+  STP_CTL_B.V_offset = 0.0;
+  if (STP_CTL_B.FFWDTorqueNm < 0.0) {
+    STP_CTL_B.V_offset = b_data - 2.5;
+  }
+
+  i = 0;
+  if (STP_CTL_B.FFWDTorqueNm > 0.0) {
+    i = 1;
+  }
+
+  if (0 <= i - 1) {
+    b_data = (STP_CTL_B.FFWDTorqueNm - 0.6628) / -0.2647;
+  }
+
+  if (STP_CTL_B.FFWDTorqueNm > 0.0) {
+    STP_CTL_B.V_offset = b_data - 2.5;
   }
 
   /* End of MATLAB Function: '<Root>/MATLAB Function' */
 
-  /* S-Function (hil_write_digital_block): '<S1>/HIL Write Digital1' */
+  /* Sum: '<Root>/Sum' incorporates:
+   *  Constant: '<Root>/Free Space Torque [Nm]'
+   */
+  rtb_Filter = STP_CTL_P.FreeSpaceTorqueNm_Value - STP_CTL_B.MeasuredTorqueNm;
 
-  /* S-Function Block: STP_CTL/CW8060 Outputs/HIL Write Digital1 (hil_write_digital_block) */
+  /* Product: '<S38>/NProd Out' incorporates:
+   *  Constant: '<Root>/Stepper Controller D'
+   *  Constant: '<Root>/Stepper Controller Derivative Filter'
+   *  DiscreteIntegrator: '<S30>/Filter'
+   *  Product: '<S29>/DProd Out'
+   *  Sum: '<S30>/SumD'
+   */
+  STP_CTL_B.NProdOut = (rtb_Filter * STP_CTL_P.StepperControllerD_Value -
+                        STP_CTL_DW.Filter_DSTATE) *
+    STP_CTL_P.StepperControllerDerivativeFilt;
+
+  /* Sum: '<S44>/Sum' incorporates:
+   *  Constant: '<Root>/Stepper Controller P'
+   *  Product: '<S40>/PProd Out'
+   */
+  STP_CTL_B.Sum = rtb_Filter * STP_CTL_P.StepperControllerP_Value +
+    STP_CTL_B.NProdOut;
+
+  /* Constant: '<S51>/x0' */
+  STP_CTL_B.x0 = STP_CTL_P.x0_Value;
+
+  /* DiscreteIntegrator: '<S51>/Discrete-Time Integrator1' */
+  STP_CTL_B.DiscreteTimeIntegrator1 = STP_CTL_DW.DiscreteTimeIntegrator1_DSTATE;
+
+  /* Switch: '<Root>/Overrotation Watchdog' incorporates:
+   *  Abs: '<Root>/Abs'
+   *  Constant: '<Root>/Constant2'
+   *  ManualSwitch: '<Root>/Enable Stepper'
+   */
+  if (fabs(STP_CTL_B.position_rad) > STP_CTL_P.OverrotationWatchdog_Threshold) {
+    rtb_Filter = STP_CTL_P.Constant2_Value;
+  } else if (STP_CTL_P.EnableStepper_CurrentSetting == 1) {
+    /* ManualSwitch: '<Root>/Enable Stepper' incorporates:
+     *  Constant: '<Root>/Constant1'
+     */
+    rtb_Filter = STP_CTL_P.Constant1_Value;
+  } else {
+    rtb_Filter = STP_CTL_P.Constant2_Value;
+  }
+
+  /* End of Switch: '<Root>/Overrotation Watchdog' */
+
+  /* Switch: '<S5>/Switch' incorporates:
+   *  Constant: '<Root>/Voltage Center [V]'
+   *  Constant: '<S5>/Zero Torque Voltage'
+   *  Sum: '<Root>/Sum1'
+   */
+  if (rtb_Filter > STP_CTL_P.Switch_Threshold) {
+    /* ManualSwitch: '<Root>/Enable Detent Compensation' incorporates:
+     *  Constant: '<Root>/No Detent Compensation'
+     */
+    if (STP_CTL_P.EnableDetentCompensation_Curren == 1) {
+      rtb_Filter = STP_CTL_B.V_offset;
+    } else {
+      rtb_Filter = STP_CTL_P.NoDetentCompensation_Value;
+    }
+
+    /* End of ManualSwitch: '<Root>/Enable Detent Compensation' */
+    rtb_Filter = (rtb_Filter + STP_CTL_B.Sum) + STP_CTL_P.VoltageCenterV_Value;
+  } else {
+    rtb_Filter = STP_CTL_P.ZeroTorqueVoltage_Value;
+  }
+
+  /* End of Switch: '<S5>/Switch' */
+
+  /* Saturate: '<S5>/Driver Protection' */
+  if (rtb_Filter > STP_CTL_P.DriverProtection_UpperSat) {
+    STP_CTL_B.DriverProtection = STP_CTL_P.DriverProtection_UpperSat;
+  } else if (rtb_Filter < STP_CTL_P.DriverProtection_LowerSat) {
+    STP_CTL_B.DriverProtection = STP_CTL_P.DriverProtection_LowerSat;
+  } else {
+    STP_CTL_B.DriverProtection = rtb_Filter;
+  }
+
+  /* End of Saturate: '<S5>/Driver Protection' */
+  /* S-Function (hil_write_analog_block): '<S5>/HIL Write Analog' */
+
+  /* S-Function Block: STP_CTL/To TMC4671/HIL Write Analog (hil_write_analog_block) */
   {
     t_error result;
-    STP_CTL_DW.HILWriteDigital1_Buffer = (rtb_ManualSwitch2 != 0);
-    result = hil_write_digital(STP_CTL_DW.HILInitialize_Card,
-      &STP_CTL_P.HILWriteDigital1_channels, 1,
-      &STP_CTL_DW.HILWriteDigital1_Buffer);
+    result = hil_write_analog(STP_CTL_DW.HILInitialize_Card,
+      &STP_CTL_P.HILWriteAnalog_channels, 1, &STP_CTL_B.DriverProtection);
     if (result < 0) {
       msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
         (_rt_error_message));
@@ -197,24 +442,223 @@ void STP_CTL_output(void)
     }
   }
 
-  /* S-Function (hil_write_pwm_block): '<S1>/HIL Write PWM' */
-
-  /* S-Function Block: STP_CTL/CW8060 Outputs/HIL Write PWM (hil_write_pwm_block) */
+  /* ToFile: '<S5>/To File' */
   {
-    t_error result;
-    result = hil_write_pwm(STP_CTL_DW.HILInitialize_Card,
-      &STP_CTL_P.HILWritePWM_channels, 1, &STP_CTL_B.frequency);
-    if (result < 0) {
-      msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
-        (_rt_error_message));
-      rtmSetErrorStatus(STP_CTL_M, _rt_error_message);
+    if (!(++STP_CTL_DW.ToFile_IWORK.Decimation % 1) &&
+        (STP_CTL_DW.ToFile_IWORK.Count * (1 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.ToFile_PWORK.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[1 + 1];
+        STP_CTL_DW.ToFile_IWORK.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = STP_CTL_B.DriverProtection;
+        if (fwrite(u, sizeof(real_T), 1 + 1, fp) != 1 + 1) {
+          rtmSetErrorStatus(STP_CTL_M,
+                            "Error writing to MAT-file AGPI_Voltage_V.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.ToFile_IWORK.Count) * (1 + 1))+1 >= 100000000) {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file AGPI_Voltage_V.mat.\n");
+        }
+      }
     }
   }
+
+  /* SignalConversion: '<S3>/TmpSignal ConversionAtSaving Torques1Inport1' */
+  STP_CTL_B.TmpSignalConversionAtSavingTorq[0] = STP_CTL_B.Fx;
+  STP_CTL_B.TmpSignalConversionAtSavingTorq[1] = STP_CTL_B.Fy;
+  STP_CTL_B.TmpSignalConversionAtSavingTorq[2] = STP_CTL_B.Fz;
+
+  /* SignalConversion: '<S3>/TmpSignal ConversionAtSaving TorquesInport1' */
+  STP_CTL_B.TmpSignalConversionAtSavingTo_o[0] = STP_CTL_B.Tx;
+  STP_CTL_B.TmpSignalConversionAtSavingTo_o[1] = STP_CTL_B.Ty;
+  STP_CTL_B.TmpSignalConversionAtSavingTo_o[2] = STP_CTL_B.Tz;
+
+  /* ToFile: '<S3>/Saving Torques' */
+  {
+    if (!(++STP_CTL_DW.SavingTorques_IWORK.Decimation % 1) &&
+        (STP_CTL_DW.SavingTorques_IWORK.Count * (3 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.SavingTorques_PWORK.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[3 + 1];
+        STP_CTL_DW.SavingTorques_IWORK.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = STP_CTL_B.TmpSignalConversionAtSavingTo_o[0];
+        u[2] = STP_CTL_B.TmpSignalConversionAtSavingTo_o[1];
+        u[3] = STP_CTL_B.TmpSignalConversionAtSavingTo_o[2];
+        if (fwrite(u, sizeof(real_T), 3 + 1, fp) != 3 + 1) {
+          rtmSetErrorStatus(STP_CTL_M,
+                            "Error writing to MAT-file Torques_Nm.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.SavingTorques_IWORK.Count) * (3 + 1))+1 >= 100000000)
+        {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file Torques_Nm.mat.\n");
+        }
+      }
+    }
+  }
+
+  /* ToFile: '<S3>/Saving Torques1' */
+  {
+    if (!(++STP_CTL_DW.SavingTorques1_IWORK.Decimation % 1) &&
+        (STP_CTL_DW.SavingTorques1_IWORK.Count * (3 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.SavingTorques1_PWORK.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[3 + 1];
+        STP_CTL_DW.SavingTorques1_IWORK.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = STP_CTL_B.TmpSignalConversionAtSavingTorq[0];
+        u[2] = STP_CTL_B.TmpSignalConversionAtSavingTorq[1];
+        u[3] = STP_CTL_B.TmpSignalConversionAtSavingTorq[2];
+        if (fwrite(u, sizeof(real_T), 3 + 1, fp) != 3 + 1) {
+          rtmSetErrorStatus(STP_CTL_M, "Error writing to MAT-file Forces_N.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.SavingTorques1_IWORK.Count) * (3 + 1))+1 >= 100000000)
+        {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file Forces_N.mat.\n");
+        }
+      }
+    }
+  }
+
+  /* ToFile: '<S4>/Saving Torques1' */
+  {
+    if (!(++STP_CTL_DW.SavingTorques1_IWORK_o.Decimation % 1) &&
+        (STP_CTL_DW.SavingTorques1_IWORK_o.Count * (1 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.SavingTorques1_PWORK_p.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[1 + 1];
+        STP_CTL_DW.SavingTorques1_IWORK_o.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = rtb_HILReadEncoder;
+        if (fwrite(u, sizeof(real_T), 1 + 1, fp) != 1 + 1) {
+          rtmSetErrorStatus(STP_CTL_M,
+                            "Error writing to MAT-file StepperEncoder_raw.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.SavingTorques1_IWORK_o.Count) * (1 + 1))+1 >=
+            100000000) {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file StepperEncoder_raw.mat.\n");
+        }
+      }
+    }
+  }
+
+  /* ToFile: '<S4>/Saving Torques2' */
+  {
+    if (!(++STP_CTL_DW.SavingTorques2_IWORK.Decimation % 1) &&
+        (STP_CTL_DW.SavingTorques2_IWORK.Count * (1 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.SavingTorques2_PWORK.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[1 + 1];
+        STP_CTL_DW.SavingTorques2_IWORK.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = STP_CTL_B.position_rad;
+        if (fwrite(u, sizeof(real_T), 1 + 1, fp) != 1 + 1) {
+          rtmSetErrorStatus(STP_CTL_M,
+                            "Error writing to MAT-file StepperEncoder_rad.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.SavingTorques2_IWORK.Count) * (1 + 1))+1 >= 100000000)
+        {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file StepperEncoder_rad.mat.\n");
+        }
+      }
+    }
+  }
+
+  /* ToFile: '<S4>/Saving Torques3' */
+  {
+    if (!(++STP_CTL_DW.SavingTorques3_IWORK.Decimation % 1) &&
+        (STP_CTL_DW.SavingTorques3_IWORK.Count * (1 + 1)) + 1 < 100000000 ) {
+      FILE *fp = (FILE *) STP_CTL_DW.SavingTorques3_PWORK.FilePtr;
+      if (fp != (NULL)) {
+        real_T u[1 + 1];
+        STP_CTL_DW.SavingTorques3_IWORK.Decimation = 0;
+        u[0] = STP_CTL_M->Timing.t[0];
+        u[1] = STP_CTL_B.DiscreteTimeIntegrator1;
+        if (fwrite(u, sizeof(real_T), 1 + 1, fp) != 1 + 1) {
+          rtmSetErrorStatus(STP_CTL_M,
+                            "Error writing to MAT-file StepperVelocity_rads.mat");
+          return;
+        }
+
+        if (((++STP_CTL_DW.SavingTorques3_IWORK.Count) * (1 + 1))+1 >= 100000000)
+        {
+          (void)fprintf(stdout,
+                        "*** The ToFile block will stop logging data before\n"
+                        "    the simulation has ended, because it has reached\n"
+                        "    the maximum number of elements (100000000)\n"
+                        "    allowed in MAT-file StepperVelocity_rads.mat.\n");
+        }
+      }
+    }
+  }
+
+  /* Product: '<S51>/Product' incorporates:
+   *  Constant: '<S51>/Constant'
+   *  Constant: '<S51>/bandwidth'
+   *  Constant: '<S51>/zeta'
+   *  DiscreteIntegrator: '<S51>/Discrete-Time Integrator'
+   *  Product: '<S51>/Product2'
+   *  Sum: '<S51>/Sum'
+   *  Sum: '<S51>/Sum1'
+   */
+  STP_CTL_B.Product = ((rtb_velocity_rads - STP_CTL_B.DiscreteTimeIntegrator1) -
+                       STP_CTL_DW.DiscreteTimeIntegrator_DSTATE *
+                       STP_CTL_P.Constant_Value_c *
+                       STP_CTL_P.DiscreteSecondOrderLowPassFil_o) *
+    STP_CTL_P.DiscreteSecondOrderLowPassFilte;
+
+  /* Product: '<S51>/Product1' incorporates:
+   *  Constant: '<S51>/bandwidth'
+   *  DiscreteIntegrator: '<S51>/Discrete-Time Integrator'
+   */
+  STP_CTL_B.Product1 = STP_CTL_P.DiscreteSecondOrderLowPassFilte *
+    STP_CTL_DW.DiscreteTimeIntegrator_DSTATE;
 }
 
 /* Model update function */
 void STP_CTL_update(void)
 {
+  /* Update for DiscreteIntegrator: '<S30>/Filter' */
+  STP_CTL_DW.Filter_DSTATE += STP_CTL_P.Filter_gainval * STP_CTL_B.NProdOut;
+
+  /* Update for DiscreteIntegrator: '<S51>/Discrete-Time Integrator1' */
+  STP_CTL_DW.DiscreteTimeIntegrator1_DSTATE +=
+    STP_CTL_P.DiscreteTimeIntegrator1_gainval * STP_CTL_B.Product1;
+
+  /* Update for DiscreteIntegrator: '<S51>/Discrete-Time Integrator' */
+  STP_CTL_DW.DiscreteTimeIntegrator_DSTATE +=
+    STP_CTL_P.DiscreteTimeIntegrator_gainval * STP_CTL_B.Product;
+
   /* Update absolute time for base rate */
   /* The "clockTick0" counts the number of times the code of this task has
    * been executed. The absolute time is the multiplication of "clockTick0"
@@ -312,26 +756,9 @@ void STP_CTL_initialize(void)
 
     if ((STP_CTL_P.HILInitialize_AOPStart && !is_switching) ||
         (STP_CTL_P.HILInitialize_AOPEnter && is_switching)) {
-      {
-        int_T i1;
-        real_T *dw_AOMinimums = &STP_CTL_DW.HILInitialize_AOMinimums[0];
-        for (i1=0; i1 < 8; i1++) {
-          dw_AOMinimums[i1] = (STP_CTL_P.HILInitialize_AOLow);
-        }
-      }
-
-      {
-        int_T i1;
-        real_T *dw_AOMaximums = &STP_CTL_DW.HILInitialize_AOMaximums[0];
-        for (i1=0; i1 < 8; i1++) {
-          dw_AOMaximums[i1] = STP_CTL_P.HILInitialize_AOHigh;
-        }
-      }
-
       result = hil_set_analog_output_ranges(STP_CTL_DW.HILInitialize_Card,
-        STP_CTL_P.HILInitialize_AOChannels, 8U,
-        &STP_CTL_DW.HILInitialize_AOMinimums[0],
-        &STP_CTL_DW.HILInitialize_AOMaximums[0]);
+        STP_CTL_P.HILInitialize_AOChannels, 2U,
+        STP_CTL_P.HILInitialize_AOLow, STP_CTL_P.HILInitialize_AOHigh);
       if (result < 0) {
         msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
           (_rt_error_message));
@@ -342,17 +769,9 @@ void STP_CTL_initialize(void)
 
     if ((STP_CTL_P.HILInitialize_AOStart && !is_switching) ||
         (STP_CTL_P.HILInitialize_AOEnter && is_switching)) {
-      {
-        int_T i1;
-        real_T *dw_AOVoltages = &STP_CTL_DW.HILInitialize_AOVoltages[0];
-        for (i1=0; i1 < 8; i1++) {
-          dw_AOVoltages[i1] = STP_CTL_P.HILInitialize_AOInitial;
-        }
-      }
-
       result = hil_write_analog(STP_CTL_DW.HILInitialize_Card,
-        STP_CTL_P.HILInitialize_AOChannels, 8U,
-        &STP_CTL_DW.HILInitialize_AOVoltages[0]);
+        STP_CTL_P.HILInitialize_AOChannels, 2U,
+        STP_CTL_P.HILInitialize_AOInitial);
       if (result < 0) {
         msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
           (_rt_error_message));
@@ -362,16 +781,12 @@ void STP_CTL_initialize(void)
     }
 
     if (STP_CTL_P.HILInitialize_AOReset) {
-      {
-        int_T i1;
-        real_T *dw_AOVoltages = &STP_CTL_DW.HILInitialize_AOVoltages[0];
-        for (i1=0; i1 < 8; i1++) {
-          dw_AOVoltages[i1] = STP_CTL_P.HILInitialize_AOWatchdog;
-        }
-      }
-
+      STP_CTL_DW.HILInitialize_AOVoltages[0] =
+        STP_CTL_P.HILInitialize_AOWatchdog;
+      STP_CTL_DW.HILInitialize_AOVoltages[1] =
+        STP_CTL_P.HILInitialize_AOWatchdog;
       result = hil_watchdog_set_analog_expiration_state
-        (STP_CTL_DW.HILInitialize_Card, STP_CTL_P.HILInitialize_AOChannels, 8U,
+        (STP_CTL_DW.HILInitialize_Card, STP_CTL_P.HILInitialize_AOChannels, 2U,
          &STP_CTL_DW.HILInitialize_AOVoltages[0]);
       if (result < 0) {
         msg_get_error_messageA(NULL, result, _rt_error_message, sizeof
@@ -614,15 +1029,161 @@ void STP_CTL_initialize(void)
     }
   }
 
-  /* SystemInitialize for MATLAB Function: '<Root>/MATLAB Function1' */
-  STP_CTL_DW.time_target = 0.0;
-  STP_CTL_DW.time_elapsed = 0.0;
-  STP_CTL_DW.active = 0.0;
-  STP_CTL_DW.prev_start = 0.0;
+  /* Start for Constant: '<S51>/x0' */
+  STP_CTL_B.x0 = STP_CTL_P.x0_Value;
 
-  /* SystemInitialize for MATLAB Function: '<Root>/MATLAB Function' */
-  STP_CTL_DW.Tx_zero = 0.0;
-  STP_CTL_DW.is_zeroed = false;
+  /* Start for ToFile: '<S5>/To File' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "AGPI_Voltage_V.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M, "Error creating .mat file AGPI_Voltage_V.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 1 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file AGPI_Voltage_V.mat");
+      return;
+    }
+
+    STP_CTL_DW.ToFile_IWORK.Count = 0;
+    STP_CTL_DW.ToFile_IWORK.Decimation = -1;
+    STP_CTL_DW.ToFile_PWORK.FilePtr = fp;
+  }
+
+  /* Start for ToFile: '<S3>/Saving Torques' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "Torques_Nm.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M, "Error creating .mat file Torques_Nm.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 3 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file Torques_Nm.mat");
+      return;
+    }
+
+    STP_CTL_DW.SavingTorques_IWORK.Count = 0;
+    STP_CTL_DW.SavingTorques_IWORK.Decimation = -1;
+    STP_CTL_DW.SavingTorques_PWORK.FilePtr = fp;
+  }
+
+  /* Start for ToFile: '<S3>/Saving Torques1' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "Forces_N.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M, "Error creating .mat file Forces_N.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 3 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file Forces_N.mat");
+      return;
+    }
+
+    STP_CTL_DW.SavingTorques1_IWORK.Count = 0;
+    STP_CTL_DW.SavingTorques1_IWORK.Decimation = -1;
+    STP_CTL_DW.SavingTorques1_PWORK.FilePtr = fp;
+  }
+
+  /* Start for ToFile: '<S4>/Saving Torques1' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "StepperEncoder_raw.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error creating .mat file StepperEncoder_raw.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 1 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file StepperEncoder_raw.mat");
+      return;
+    }
+
+    STP_CTL_DW.SavingTorques1_IWORK_o.Count = 0;
+    STP_CTL_DW.SavingTorques1_IWORK_o.Decimation = -1;
+    STP_CTL_DW.SavingTorques1_PWORK_p.FilePtr = fp;
+  }
+
+  /* Start for ToFile: '<S4>/Saving Torques2' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "StepperEncoder_rad.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error creating .mat file StepperEncoder_rad.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 1 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file StepperEncoder_rad.mat");
+      return;
+    }
+
+    STP_CTL_DW.SavingTorques2_IWORK.Count = 0;
+    STP_CTL_DW.SavingTorques2_IWORK.Decimation = -1;
+    STP_CTL_DW.SavingTorques2_PWORK.FilePtr = fp;
+  }
+
+  /* Start for ToFile: '<S4>/Saving Torques3' */
+  {
+    FILE *fp = (NULL);
+    char fileName[509] = "StepperVelocity_rads.mat";
+    if ((fp = fopen(fileName, "wb")) == (NULL)) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error creating .mat file StepperVelocity_rads.mat");
+      return;
+    }
+
+    if (rt_WriteMat4FileHeader(fp, 1 + 1, 0, "ans")) {
+      rtmSetErrorStatus(STP_CTL_M,
+                        "Error writing mat file header to file StepperVelocity_rads.mat");
+      return;
+    }
+
+    STP_CTL_DW.SavingTorques3_IWORK.Count = 0;
+    STP_CTL_DW.SavingTorques3_IWORK.Decimation = -1;
+    STP_CTL_DW.SavingTorques3_PWORK.FilePtr = fp;
+  }
+
+  {
+    int32_T i;
+
+    /* InitializeConditions for DiscreteIntegrator: '<S30>/Filter' */
+    STP_CTL_DW.Filter_DSTATE = STP_CTL_P.PIDController_InitialConditionF;
+
+    /* InitializeConditions for DiscreteIntegrator: '<S51>/Discrete-Time Integrator1' */
+    STP_CTL_DW.DiscreteTimeIntegrator1_DSTATE = STP_CTL_B.x0;
+
+    /* InitializeConditions for DiscreteIntegrator: '<S51>/Discrete-Time Integrator' */
+    STP_CTL_DW.DiscreteTimeIntegrator_DSTATE =
+      STP_CTL_P.DiscreteTimeIntegrator_IC;
+
+    /* SystemInitialize for MATLAB Function: '<S4>/MATLAB Function2' */
+    STP_CTL_DW.lastEncoder_not_empty = false;
+    STP_CTL_DW.lastPosition = 0.0;
+
+    /* SystemInitialize for MATLAB Function: '<S3>/FTNanoConversion' */
+    for (i = 0; i < 6; i++) {
+      STP_CTL_DW.voltage_zero[i] = 0.0;
+      STP_CTL_DW.zero_sum[i] = 0.0;
+    }
+
+    STP_CTL_DW.zero_count = 0.0;
+    STP_CTL_DW.is_zeroed = false;
+    STP_CTL_DW.zeroing_active = false;
+
+    /* End of SystemInitialize for MATLAB Function: '<S3>/FTNanoConversion' */
+  }
 }
 
 /* Model terminate function */
@@ -642,15 +1203,7 @@ void STP_CTL_terminate(void)
     is_switching = false;
     if ((STP_CTL_P.HILInitialize_AOTerminate && !is_switching) ||
         (STP_CTL_P.HILInitialize_AOExit && is_switching)) {
-      {
-        int_T i1;
-        real_T *dw_AOVoltages = &STP_CTL_DW.HILInitialize_AOVoltages[0];
-        for (i1=0; i1 < 8; i1++) {
-          dw_AOVoltages[i1] = STP_CTL_P.HILInitialize_AOFinal;
-        }
-      }
-
-      num_final_analog_outputs = 8U;
+      num_final_analog_outputs = 2U;
     }
 
     if ((STP_CTL_P.HILInitialize_DOTerminate && !is_switching) ||
@@ -679,7 +1232,7 @@ void STP_CTL_terminate(void)
                          , STP_CTL_P.HILInitialize_DOChannels,
                          num_final_digital_outputs
                          , NULL, 0
-                         , &STP_CTL_DW.HILInitialize_AOVoltages[0]
+                         , STP_CTL_P.HILInitialize_AOFinal
                          , &STP_CTL_P.HILInitialize_POFinal
                          , (t_boolean *) &STP_CTL_DW.HILInitialize_DOBits[0]
                          , NULL
@@ -692,7 +1245,7 @@ void STP_CTL_terminate(void)
         if (num_final_analog_outputs > 0) {
           local_result = hil_write_analog(STP_CTL_DW.HILInitialize_Card,
             STP_CTL_P.HILInitialize_AOChannels, num_final_analog_outputs,
-            &STP_CTL_DW.HILInitialize_AOVoltages[0]);
+            STP_CTL_P.HILInitialize_AOFinal);
           if (local_result < 0) {
             result = local_result;
           }
@@ -740,6 +1293,196 @@ void STP_CTL_terminate(void)
     hil_monitor_delete_all(STP_CTL_DW.HILInitialize1_Card);
     hil_close(STP_CTL_DW.HILInitialize1_Card);
     STP_CTL_DW.HILInitialize1_Card = NULL;
+  }
+
+  /* Terminate for ToFile: '<S5>/To File' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.ToFile_PWORK.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "AGPI_Voltage_V.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file AGPI_Voltage_V.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error reopening MAT-file AGPI_Voltage_V.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 1 + 1, STP_CTL_DW.ToFile_IWORK.Count, "ans"))
+      {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file AGPI_Voltage_V.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file AGPI_Voltage_V.mat");
+        return;
+      }
+
+      STP_CTL_DW.ToFile_PWORK.FilePtr = (NULL);
+    }
+  }
+
+  /* Terminate for ToFile: '<S3>/Saving Torques' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.SavingTorques_PWORK.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "Torques_Nm.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file Torques_Nm.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M, "Error reopening MAT-file Torques_Nm.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 3 + 1, STP_CTL_DW.SavingTorques_IWORK.Count,
+           "ans")) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file Torques_Nm.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file Torques_Nm.mat");
+        return;
+      }
+
+      STP_CTL_DW.SavingTorques_PWORK.FilePtr = (NULL);
+    }
+  }
+
+  /* Terminate for ToFile: '<S3>/Saving Torques1' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.SavingTorques1_PWORK.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "Forces_N.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file Forces_N.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M, "Error reopening MAT-file Forces_N.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 3 + 1,
+           STP_CTL_DW.SavingTorques1_IWORK.Count, "ans")) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file Forces_N.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M, "Error closing MAT-file Forces_N.mat");
+        return;
+      }
+
+      STP_CTL_DW.SavingTorques1_PWORK.FilePtr = (NULL);
+    }
+  }
+
+  /* Terminate for ToFile: '<S4>/Saving Torques1' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.SavingTorques1_PWORK_p.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "StepperEncoder_raw.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperEncoder_raw.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error reopening MAT-file StepperEncoder_raw.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 1 + 1,
+           STP_CTL_DW.SavingTorques1_IWORK_o.Count, "ans")) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file StepperEncoder_raw.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperEncoder_raw.mat");
+        return;
+      }
+
+      STP_CTL_DW.SavingTorques1_PWORK_p.FilePtr = (NULL);
+    }
+  }
+
+  /* Terminate for ToFile: '<S4>/Saving Torques2' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.SavingTorques2_PWORK.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "StepperEncoder_rad.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperEncoder_rad.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error reopening MAT-file StepperEncoder_rad.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 1 + 1,
+           STP_CTL_DW.SavingTorques2_IWORK.Count, "ans")) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file StepperEncoder_rad.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperEncoder_rad.mat");
+        return;
+      }
+
+      STP_CTL_DW.SavingTorques2_PWORK.FilePtr = (NULL);
+    }
+  }
+
+  /* Terminate for ToFile: '<S4>/Saving Torques3' */
+  {
+    FILE *fp = (FILE *) STP_CTL_DW.SavingTorques3_PWORK.FilePtr;
+    if (fp != (NULL)) {
+      char fileName[509] = "StepperVelocity_rads.mat";
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperVelocity_rads.mat");
+        return;
+      }
+
+      if ((fp = fopen(fileName, "r+b")) == (NULL)) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error reopening MAT-file StepperVelocity_rads.mat");
+        return;
+      }
+
+      if (rt_WriteMat4FileHeader(fp, 1 + 1,
+           STP_CTL_DW.SavingTorques3_IWORK.Count, "ans")) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error writing header for ans to MAT-file StepperVelocity_rads.mat");
+      }
+
+      if (fclose(fp) == EOF) {
+        rtmSetErrorStatus(STP_CTL_M,
+                          "Error closing MAT-file StepperVelocity_rads.mat");
+        return;
+      }
+
+      STP_CTL_DW.SavingTorques3_PWORK.FilePtr = (NULL);
+    }
   }
 }
 
@@ -819,15 +1562,15 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
   STP_CTL_M->Timing.stepSize0 = 0.001;
 
   /* External mode info */
-  STP_CTL_M->Sizes.checksums[0] = (503577440U);
-  STP_CTL_M->Sizes.checksums[1] = (2703316284U);
-  STP_CTL_M->Sizes.checksums[2] = (2811831693U);
-  STP_CTL_M->Sizes.checksums[3] = (1158389662U);
+  STP_CTL_M->Sizes.checksums[0] = (4228222701U);
+  STP_CTL_M->Sizes.checksums[1] = (2693650615U);
+  STP_CTL_M->Sizes.checksums[2] = (1091072261U);
+  STP_CTL_M->Sizes.checksums[3] = (2855866018U);
 
   {
     static const sysRanDType rtAlwaysEnabled = SUBSYS_RAN_BC_ENABLE;
     static RTWExtModeInfo rt_ExtModeInfo;
-    static const sysRanDType *systemRan[9];
+    static const sysRanDType *systemRan[12];
     STP_CTL_M->extModeInfo = (&rt_ExtModeInfo);
     rteiSetSubSystemActiveVectorAddresses(&rt_ExtModeInfo, systemRan);
     systemRan[0] = &rtAlwaysEnabled;
@@ -839,6 +1582,9 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
     systemRan[6] = &rtAlwaysEnabled;
     systemRan[7] = &rtAlwaysEnabled;
     systemRan[8] = &rtAlwaysEnabled;
+    systemRan[9] = &rtAlwaysEnabled;
+    systemRan[10] = &rtAlwaysEnabled;
+    systemRan[11] = &rtAlwaysEnabled;
     rteiSetModelMappingInfoPtr(STP_CTL_M->extModeInfo,
       &STP_CTL_M->SpecialInfo.mappingInfo);
     rteiSetChecksumsPtr(STP_CTL_M->extModeInfo, STP_CTL_M->Sizes.checksums);
@@ -869,7 +1615,7 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
     (void) memset((char_T *) &dtInfo, 0,
                   sizeof(dtInfo));
     STP_CTL_M->SpecialInfo.mappingInfo = (&dtInfo);
-    dtInfo.numDataTypes = 16;
+    dtInfo.numDataTypes = 15;
     dtInfo.dataTypeSizes = &rtDataTypeSizes[0];
     dtInfo.dataTypeNames = &rtDataTypeNames[0];
 
@@ -886,9 +1632,9 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
   STP_CTL_M->Sizes.numU = (0);         /* Number of model inputs */
   STP_CTL_M->Sizes.sysDirFeedThru = (0);/* The model is not direct feedthrough */
   STP_CTL_M->Sizes.numSampTimes = (1); /* Number of sample times */
-  STP_CTL_M->Sizes.numBlocks = (32);   /* Number of blocks */
-  STP_CTL_M->Sizes.numBlockIO = (7);   /* Number of block outputs */
-  STP_CTL_M->Sizes.numBlockPrms = (174);/* Sum of parameter "widths" */
+  STP_CTL_M->Sizes.numBlocks = (81);   /* Number of blocks */
+  STP_CTL_M->Sizes.numBlockIO = (19);  /* Number of block outputs */
+  STP_CTL_M->Sizes.numBlockPrms = (20189);/* Sum of parameter "widths" */
   return STP_CTL_M;
 }
 

@@ -4,8 +4,8 @@
  * This file was generated automatically by QUARC. It serves as the main
  * entry point for the real-time code.
  *
- * Date:           Thu Feb  5 21:56:08 2026
- * Model version:  1.26
+ * Date:           Wed Apr  1 01:45:18 2026
+ * Model version:  1.63
  * Matlab version: 9.1 (R2019a) 23-Nov-2018
  ****************************************************************************/
 
