@@ -9,7 +9,7 @@
  *
  * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Wed Apr  1 01:45:19 2026
+ * C source code generated on : Tue Apr 21 13:55:49 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -6510,6 +6510,8 @@ P_STP_CTL_T STP_CTL_P = {
   1.0,
   2.5,
   0.0,
+  -1.0,
+  0.0,
   2.5,
   0.0,
   0.0,
@@ -6539,12 +6541,13 @@ P_STP_CTL_T STP_CTL_P = {
   -10.0,
   4882.8125,
   0.0,
+  0.031415926535897934,
   0.001,
   6.2831853071795862,
   1.0,
   0.0,
-  0.7,
-  0.15,
+  20.0,
+  0.01,
   0.001,
   50.0,
   0.0,
@@ -6654,6 +6657,7 @@ P_STP_CTL_T STP_CTL_P = {
   0,
   1U,
   0U,
+  1U,
   0U,
   1U
 };

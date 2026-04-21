@@ -9,7 +9,7 @@
  *
  * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Wed Apr  1 01:45:19 2026
+ * C source code generated on : Tue Apr 21 13:55:49 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -850,7 +850,7 @@
 
 /* Block signals (default storage) */
 typedef struct {
-  real_T FFWDTorqueNm;                 /* '<Root>/Gain' */
+  real_T FFWDTorqueNm;                 /* '<Root>/Tune Gain' */
   real_T MeasuredTorqueNm;             /* '<Root>/Use Torque  Reading' */
   real_T NProdOut;                     /* '<S38>/NProd Out' */
   real_T Sum;                          /* '<S44>/Sum' */
@@ -1013,10 +1013,10 @@ typedef struct {
 /* Parameters (default storage) */
 struct P_STP_CTL_T_ {
   real_T tau_lut[10000];               /* Variable: tau_lut
-                                        * Referenced by: '<Root>/1-D Lookup Table'
+                                        * Referenced by: '<Root>/Harmonic Torque From Position'
                                         */
   real_T theta_lut[10000];             /* Variable: theta_lut
-                                        * Referenced by: '<Root>/1-D Lookup Table'
+                                        * Referenced by: '<Root>/Harmonic Torque From Position'
                                         */
   real_T PIDController_InitialConditionF;
                               /* Mask Parameter: PIDController_InitialConditionF
@@ -1054,8 +1054,14 @@ struct P_STP_CTL_T_ {
   real_T ZeroTorqueVoltage_Value;      /* Expression: 2.5
                                         * Referenced by: '<S5>/Zero Torque Voltage'
                                         */
-  real_T NoDetentCompensation_Value;   /* Expression: 0
-                                        * Referenced by: '<Root>/No Detent Compensation'
+  real_T NoPD_Value;                   /* Expression: 0
+                                        * Referenced by: '<Root>/No PD'
+                                        */
+  real_T TuneGain1_Gain;               /* Expression: -1
+                                        * Referenced by: '<Root>/Tune Gain1'
+                                        */
+  real_T _Value;                       /* Expression: 0
+                                        * Referenced by: '<Root>/ '
                                         */
   real_T VoltageCenterV_Value;         /* Expression: 2.5
                                         * Referenced by: '<Root>/Voltage Center [V]'
@@ -1133,22 +1139,25 @@ struct P_STP_CTL_T_ {
   real_T HILInitialize1_POInitial;     /* Expression: initial_pwm_outputs
                                         * Referenced by: '<Root>/HIL Initialize1'
                                         */
+  real_T Constant3_Value;              /* Expression: (2*pi/100)/2
+                                        * Referenced by: '<Root>/Constant3'
+                                        */
   real_T SampleTime_Value;             /* Expression: 1/1000
                                         * Referenced by: '<S4>/Sample Time'
                                         */
   real_T Constant_Value;               /* Expression: 2*pi
                                         * Referenced by: '<Root>/Constant'
                                         */
-  real_T Gain_Gain;                    /* Expression: 1
-                                        * Referenced by: '<Root>/Gain'
+  real_T TuneGain_Gain;                /* Expression: 1
+                                        * Referenced by: '<Root>/Tune Gain'
                                         */
   real_T FreeSpaceTorqueNm_Value;      /* Expression: 0
                                         * Referenced by: '<Root>/Free Space Torque [Nm]'
                                         */
-  real_T StepperControllerP_Value;     /* Expression: 0.7
+  real_T StepperControllerP_Value;     /* Expression: 20
                                         * Referenced by: '<Root>/Stepper Controller P'
                                         */
-  real_T StepperControllerD_Value;     /* Expression: 0.15
+  real_T StepperControllerD_Value;     /* Expression: 0.01
                                         * Referenced by: '<Root>/Stepper Controller D'
                                         */
   real_T Filter_gainval;               /* Computed Parameter: Filter_gainval
@@ -1488,6 +1497,9 @@ struct P_STP_CTL_T_ {
                              /* Computed Parameter: EnableStepper_CurrentSetting
                               * Referenced by: '<Root>/Enable Stepper'
                               */
+  uint8_T EnablePD_CurrentSetting;/* Computed Parameter: EnablePD_CurrentSetting
+                                   * Referenced by: '<Root>/Enable PD'
+                                   */
   uint8_T EnableDetentCompensation_Curren;
                           /* Computed Parameter: EnableDetentCompensation_Curren
                            * Referenced by: '<Root>/Enable Detent Compensation'

@@ -9,7 +9,7 @@
  *
  * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Wed Apr  1 01:45:19 2026
+ * C source code generated on : Tue Apr 21 13:55:49 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -205,14 +205,16 @@ void STP_CTL_output(void)
 
   /* End of MATLAB Function: '<S4>/MATLAB Function2' */
 
-  /* Gain: '<Root>/Gain' incorporates:
+  /* Gain: '<Root>/Tune Gain' incorporates:
    *  Constant: '<Root>/Constant'
-   *  Lookup_n-D: '<Root>/1-D Lookup Table'
+   *  Constant: '<Root>/Constant3'
+   *  Lookup_n-D: '<Root>/Harmonic Torque From Position'
    *  Math: '<Root>/Math Function'
+   *  Sum: '<Root>/Sum2'
    */
-  STP_CTL_B.FFWDTorqueNm = STP_CTL_P.Gain_Gain * look1_binlxpw(rt_modd_snf
-    (STP_CTL_B.position_rad, STP_CTL_P.Constant_Value), STP_CTL_P.theta_lut,
-    STP_CTL_P.tau_lut, 9999U);
+  STP_CTL_B.FFWDTorqueNm = look1_binlxpw(rt_modd_snf(STP_CTL_P.Constant3_Value +
+    STP_CTL_B.position_rad, STP_CTL_P.Constant_Value), STP_CTL_P.theta_lut,
+    STP_CTL_P.tau_lut, 9999U) * STP_CTL_P.TuneGain_Gain;
 
   /* S-Function (hil_read_analog_block): '<S3>/Read F//T Nano25' */
 
@@ -402,16 +404,28 @@ void STP_CTL_output(void)
    */
   if (rtb_Filter > STP_CTL_P.Switch_Threshold) {
     /* ManualSwitch: '<Root>/Enable Detent Compensation' incorporates:
-     *  Constant: '<Root>/No Detent Compensation'
+     *  Constant: '<Root>/ '
      */
     if (STP_CTL_P.EnableDetentCompensation_Curren == 1) {
       rtb_Filter = STP_CTL_B.V_offset;
     } else {
-      rtb_Filter = STP_CTL_P.NoDetentCompensation_Value;
+      rtb_Filter = STP_CTL_P._Value;
     }
 
     /* End of ManualSwitch: '<Root>/Enable Detent Compensation' */
-    rtb_Filter = (rtb_Filter + STP_CTL_B.Sum) + STP_CTL_P.VoltageCenterV_Value;
+
+    /* ManualSwitch: '<Root>/Enable PD' incorporates:
+     *  Constant: '<Root>/No PD'
+     *  Gain: '<Root>/Tune Gain1'
+     */
+    if (STP_CTL_P.EnablePD_CurrentSetting == 1) {
+      b_data = STP_CTL_P.TuneGain1_Gain * STP_CTL_B.Sum;
+    } else {
+      b_data = STP_CTL_P.NoPD_Value;
+    }
+
+    /* End of ManualSwitch: '<Root>/Enable PD' */
+    rtb_Filter = (rtb_Filter + b_data) + STP_CTL_P.VoltageCenterV_Value;
   } else {
     rtb_Filter = STP_CTL_P.ZeroTorqueVoltage_Value;
   }
@@ -1562,15 +1576,15 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
   STP_CTL_M->Timing.stepSize0 = 0.001;
 
   /* External mode info */
-  STP_CTL_M->Sizes.checksums[0] = (4228222701U);
-  STP_CTL_M->Sizes.checksums[1] = (2693650615U);
-  STP_CTL_M->Sizes.checksums[2] = (1091072261U);
-  STP_CTL_M->Sizes.checksums[3] = (2855866018U);
+  STP_CTL_M->Sizes.checksums[0] = (2874942319U);
+  STP_CTL_M->Sizes.checksums[1] = (796660289U);
+  STP_CTL_M->Sizes.checksums[2] = (3575346826U);
+  STP_CTL_M->Sizes.checksums[3] = (601804190U);
 
   {
     static const sysRanDType rtAlwaysEnabled = SUBSYS_RAN_BC_ENABLE;
     static RTWExtModeInfo rt_ExtModeInfo;
-    static const sysRanDType *systemRan[12];
+    static const sysRanDType *systemRan[14];
     STP_CTL_M->extModeInfo = (&rt_ExtModeInfo);
     rteiSetSubSystemActiveVectorAddresses(&rt_ExtModeInfo, systemRan);
     systemRan[0] = &rtAlwaysEnabled;
@@ -1585,6 +1599,8 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
     systemRan[9] = &rtAlwaysEnabled;
     systemRan[10] = &rtAlwaysEnabled;
     systemRan[11] = &rtAlwaysEnabled;
+    systemRan[12] = &rtAlwaysEnabled;
+    systemRan[13] = &rtAlwaysEnabled;
     rteiSetModelMappingInfoPtr(STP_CTL_M->extModeInfo,
       &STP_CTL_M->SpecialInfo.mappingInfo);
     rteiSetChecksumsPtr(STP_CTL_M->extModeInfo, STP_CTL_M->Sizes.checksums);
@@ -1632,9 +1648,9 @@ RT_MODEL_STP_CTL_T *STP_CTL(void)
   STP_CTL_M->Sizes.numU = (0);         /* Number of model inputs */
   STP_CTL_M->Sizes.sysDirFeedThru = (0);/* The model is not direct feedthrough */
   STP_CTL_M->Sizes.numSampTimes = (1); /* Number of sample times */
-  STP_CTL_M->Sizes.numBlocks = (81);   /* Number of blocks */
+  STP_CTL_M->Sizes.numBlocks = (88);   /* Number of blocks */
   STP_CTL_M->Sizes.numBlockIO = (19);  /* Number of block outputs */
-  STP_CTL_M->Sizes.numBlockPrms = (20189);/* Sum of parameter "widths" */
+  STP_CTL_M->Sizes.numBlockPrms = (20193);/* Sum of parameter "widths" */
   return STP_CTL_M;
 }
 

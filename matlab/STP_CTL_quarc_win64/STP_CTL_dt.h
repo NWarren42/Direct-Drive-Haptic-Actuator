@@ -9,7 +9,7 @@
  *
  * Model version              : 1.63
  * Simulink Coder version : 9.1 (R2019a) 23-Nov-2018
- * C source code generated on : Wed Apr  1 01:45:19 2026
+ * C source code generated on : Tue Apr 21 13:55:49 2026
  *
  * Target selection: quarc_win64.tlc
  * Note: GRT includes extra infrastructure and instrumentation for prototyping
@@ -90,7 +90,7 @@ static DataTypeTransition rtPTransitions[] = {
 
   { (char_T *)(&STP_CTL_P.HILReadEncoder_channels), 7, 0, 8 },
 
-  { (char_T *)(&STP_CTL_P.Constant4_Value), 0, 0, 53 },
+  { (char_T *)(&STP_CTL_P.Constant4_Value), 0, 0, 56 },
 
   { (char_T *)(&STP_CTL_P.HILInitialize_CKChannels[0]), 6, 0, 9 },
 
@@ -98,7 +98,7 @@ static DataTypeTransition rtPTransitions[] = {
 
   { (char_T *)(&STP_CTL_P.HILInitialize_Active), 8, 0, 73 },
 
-  { (char_T *)(&STP_CTL_P.EnableStepper_CurrentSetting), 3, 0, 4 }
+  { (char_T *)(&STP_CTL_P.EnableStepper_CurrentSetting), 3, 0, 5 }
 };
 
 /* data type transition table for Parameters structure */
